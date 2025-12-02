@@ -1,0 +1,537 @@
+import 'package:flutter/material.dart';
+import 'package:sizer/sizer.dart';
+
+import '../../core/app_export.dart';
+import '../../widgets/custom_icon_widget.dart';
+
+class InfoKnowledgeScreen extends StatefulWidget {
+  const InfoKnowledgeScreen({Key? key}) : super(key: key);
+
+  @override
+  State<InfoKnowledgeScreen> createState() => _InfoKnowledgeScreenState();
+}
+
+class _InfoKnowledgeScreenState extends State<InfoKnowledgeScreen> {
+  // Sample data for quick tips
+  final List<Map<String, dynamic>> quickTips = [
+    {
+      'id': 1,
+      'title': 'Stay Hydrated',
+      'description': 'Encourage 8 glasses of water daily for optimal health.',
+      'icon': 'local_drink',
+    },
+    {
+      'id': 2,
+      'title': 'Regular Exercise',
+      'description': '30 minutes of daily activity improves mood and energy.',
+      'icon': 'directions_run',
+    },
+    {
+      'id': 3,
+      'title': 'Medication Schedule',
+      'description': 'Use reminders to maintain consistent medication timing.',
+      'icon': 'alarm',
+    },
+    {
+      'id': 4,
+      'title': 'Social Connection',
+      'description': 'Regular interaction reduces isolation and depression risk.',
+      'icon': 'people',
+    },
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: AppBar(
+        title: Text(
+          'Info & Knowledge',
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+        ),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        elevation: 0,
+        leading: IconButton(
+          onPressed: () => Navigator.of(context).pop(),
+          icon: CustomIconWidget(
+            iconName: 'arrow_back',
+            color: Theme.of(context).colorScheme.onSurface,
+            size: 6.w,
+          ),
+        ),
+      ),
+      body: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(height: 2.h),
+
+            // Quick Tips Section
+            _buildQuickTipsSection(),
+
+            SizedBox(height: 2.h),
+
+            // Knowledge Articles Section
+            _buildKnowledgeArticlesSection(),
+
+            SizedBox(height: 4.h),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuickTipsSection() {
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 4.w),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Quick Tips',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+          ),
+          SizedBox(height: 1.h),
+          SizedBox(
+            height: 18.h,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: quickTips.length,
+              itemBuilder: (context, index) {
+                final tip = quickTips[index];
+                return Container(
+                  width: 40.w,
+                  margin: EdgeInsets.only(
+                    right: index == quickTips.length - 1 ? 0 : 4.w,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).cardColor,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.05),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.all(3.w),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(2.w),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .primary
+                                .withValues(alpha: 0.1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: CustomIconWidget(
+                            iconName: tip['icon'],
+                            color: Theme.of(context).colorScheme.primary,
+                            size: 6.w,
+                          ),
+                        ),
+                        SizedBox(height: 1.h),
+                        Text(
+                          tip['title'],
+                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                fontWeight: FontWeight.w500,
+                                color: Theme.of(context).colorScheme.onSurface,
+                              ),
+                        ),
+                        SizedBox(height: 0.5.h),
+                        Expanded(
+                          child: Text(
+                            tip['description'],
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color:
+                                      Theme.of(context).colorScheme.onSurfaceVariant,
+                                ),
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 3,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildKnowledgeArticlesSection() {
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 4.w),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Knowledge Articles',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+          ),
+          SizedBox(height: 2.h),
+          _buildHealthCategoryRow('Heart Rate'),
+          SizedBox(height: 1.h),
+          _buildHealthCategoryRow('Blood Sugar'),
+          SizedBox(height: 1.h),
+          _buildHealthCategoryRow('Weight & BMI'),
+          SizedBox(height: 1.h),
+          _buildHealthCategoryRow('Healthy Diet'),
+          SizedBox(height: 1.h),
+          _buildHealthCategoryRow('Medication Tracker'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHealthCategoryRow(String title) {
+    return GestureDetector(
+      onTap: () => _navigateToDetailPage(title),
+      child: Container(
+        padding: EdgeInsets.all(3.w),
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+              ),
+            ),
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primary,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Read',
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: Theme.of(context).colorScheme.onPrimary,
+                          fontWeight: FontWeight.w500,
+                        ),
+                  ),
+                  SizedBox(width: 1.w),
+                  CustomIconWidget(
+                    iconName: 'arrow_forward',
+                    color: Theme.of(context).colorScheme.onPrimary,
+                    size: 4.w,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _navigateToDetailPage(String title) {
+    // Navigate to detail page based on the category title
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => HealthCategoryDetailPage(title: title),
+      ),
+    );
+  }
+}
+
+class HealthCategoryDetailPage extends StatelessWidget {
+  final String title;
+
+  const HealthCategoryDetailPage({Key? key, required this.title}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: AppBar(
+        title: Text(
+          title,
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+        ),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        elevation: 0,
+        leading: IconButton(
+          onPressed: () => Navigator.of(context).pop(),
+          icon: CustomIconWidget(
+            iconName: 'arrow_back',
+            color: Theme.of(context).colorScheme.onSurface,
+            size: 6.w,
+          ),
+        ),
+      ),
+      body: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        child: Container(
+          margin: EdgeInsets.all(4.w),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(height: 2.h),
+              Text(
+                'About $title',
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+              ),
+              SizedBox(height: 2.h),
+              Container(
+                padding: EdgeInsets.all(4.w),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).cardColor,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.05),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Text(
+                  _getContentForCategory(title),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                ),
+              ),
+              SizedBox(height: 3.h),
+              Text(
+                'Related Articles',
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+              ),
+              SizedBox(height: 2.h),
+              ...List.generate(_getArticleCountForCategory(title), (index) => _buildArticleRow(context, title, index)).toList(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _getContentForCategory(String title) {
+    switch (title) {
+      case 'Heart Rate':
+        return 'Heart rate, also known as pulse, is the number of times your heart beats per minute. '
+            'A normal resting heart rate for adults ranges from 60 to 100 beats per minute. '
+            'Factors affecting heart rate include physical activity, stress, medications, and air temperature. '
+            'Monitoring your heart rate can help assess your cardiovascular fitness and overall health.';
+      case 'Blood Sugar':
+        return 'Blood sugar (glucose) is your body\'s main source of energy. '
+            'Blood sugar levels that are too high or too low can cause serious health problems. '
+            'For people without diabetes, normal blood sugar levels before meals range from 70 to 99 mg/dL. '
+            'Managing blood sugar involves healthy eating, regular physical activity, and monitoring levels as directed by your healthcare provider.';
+      case 'Weight & BMI':
+        return 'Body Mass Index (BMI) is a measure of body fat based on height and weight. '
+            'A BMI between 18.5 and 24.9 is considered normal for adults. '
+            'Maintaining a healthy weight reduces the risk of chronic diseases such as diabetes, heart disease, and certain cancers. '
+            'Weight management involves a balanced diet, regular exercise, and lifestyle modifications.';
+      case 'Healthy Diet':
+        return 'A healthy diet provides the nutrients your body needs to function properly. '
+            'It includes a variety of fruits, vegetables, whole grains, lean proteins, and healthy fats. '
+            'Limiting processed foods, added sugars, and sodium is important for maintaining good health. '
+            'Proper nutrition supports immune function, bone health, muscle strength, and cognitive function.';
+      case 'Medication Tracker':
+        return 'Keeping track of your medications is essential for effective treatment and avoiding potential drug interactions. '
+            'A medication tracker helps you remember when to take your medications, monitor side effects, and maintain consistent dosing schedules. '
+            'Proper medication management can improve treatment outcomes and reduce the risk of complications.';
+      default:
+        return 'Detailed information about \$title will be available soon.';
+    }
+  }
+  
+  int _getArticleCountForCategory(String title) {nt and avoiding potential drug interactions. '\n            'A medication tracker helps you remember when to take your medications, monitor side effects, and maintain consistent dosing schedules. '\n            'Proper medication management can improve treatment outcomes and reduce the risk of complications.';\n      default:\n        return 'Detailed information about \$title will be available soon.';\n    }\n  }
+
+  int _getArticleCountForCategory(String title) {
+    switch (title) {
+
+  Widget _buildArticleRow(BuildContext context, String category, int index) {
+    // Sample data for article rows
+    final Map<String, List<Map<String, dynamic>>> articleData = {
+      'Heart Rate': [
+        {'icon': 'monitor_heart', 'title': 'Understanding Heart Rate Zones'},
+        {'icon': 'fitness_center', 'title': 'Exercise and Heart Rate'},
+        {'icon': 'psychology', 'title': 'Stress and Heart Rate'},
+        {'icon': 'medication', 'title': 'Medications Affecting Heart Rate'},
+        {'icon': 'emergency', 'title': 'When to Seek Medical Help'},
+      ],
+      'Blood Sugar': [
+        {'icon': 'monitor_heart', 'title': 'Understanding Blood Sugar Levels'},
+        {'icon': 'nutrition', 'title': 'Diet and Blood Sugar'},
+        {'icon': 'fitness_center', 'title': 'Exercise and Glucose Control'},
+        {'icon': 'medication', 'title': 'Diabetes Medications'},
+        {'icon': 'emergency', 'title': 'Hypoglycemia Symptoms'},
+        {'icon': 'local_hospital', 'title': 'Hyperglycemia Management'},
+        {'icon': 'psychology', 'title': 'Stress and Blood Sugar'},
+        {'icon': 'monitor_weight', 'title': 'Weight and Insulin Resistance'},
+        {'icon': 'family_restroom', 'title': 'Family History of Diabetes'},
+        {'icon': 'vaccines', 'title': 'Preventing Type 2 Diabetes'},
+        {'icon': 'accessible', 'title': 'Monitoring Blood Glucose'},
+        {'icon': 'health_and_safety', 'title': 'Diabetes Complications'},
+        {'icon': 'contact_emergency', 'title': 'Emergency Blood Sugar Levels'},
+      ],
+      'Weight & BMI': [
+        {'icon': 'monitor_weight', 'title': 'Understanding BMI Categories'},
+        {'icon': 'nutrition', 'title': 'Healthy Weight Gain'},
+        {'icon': 'fitness_center', 'title': 'Weight Loss Strategies'},
+        {'icon': 'medication', 'title': 'Medications and Weight'},
+        {'icon': 'psychology', 'title': 'Emotional Eating'},
+        {'icon': 'family_restroom', 'title': 'Family History of Obesity'},
+        {'icon': 'vaccines', 'title': 'Weight and Health Risks'},
+        {'icon': 'health_and_safety', 'title': 'Maintaining Weight Loss'},
+      ],
+      'Healthy Diet': [
+        {'icon': 'nutrition', 'title': 'Mediterranean Diet Benefits'},
+        {'icon': 'favorite', 'title': 'Plant-Based Nutrition'},
+        {'icon': 'local_drink', 'title': 'Hydration and Health'},
+        {'icon': 'local_dining', 'title': 'Meal Planning Tips'},
+        {'icon': 'restaurant', 'title': 'Healthy Restaurant Choices'},
+        {'icon': 'shopping_cart', 'title': 'Grocery Shopping Guide'},
+        {'icon': 'kitchen', 'title': 'Healthy Cooking Methods'},
+      ],
+      'Medication Tracker': [
+        {'icon': 'medication', 'title': 'Setting Medication Reminders'},
+        {'icon': 'alarm', 'title': 'Managing Multiple Medications'},
+        {'icon': 'psychology', 'title': 'Dealing with Side Effects'},
+        {'icon': 'local_hospital', 'title': 'Drug Interaction Warnings'},
+        {'icon': 'family_restroom', 'title': 'Sharing Medication Info'},
+        {'icon': 'accessible', 'title': 'Pill Identification Guide'},
+        {'icon': 'health_and_safety', 'title': 'Safe Storage Practices'},
+        {'icon': 'contact_emergency', 'title': 'When to Contact Your Doctor'},
+        {'icon': 'monitor_heart', 'title': 'Tracking Medication Effectiveness'},
+        {'icon': 'fitness_center', 'title': 'Lifestyle Interactions'},
+      ],
+      'default': [
+        {'icon': 'article', 'title': 'Understanding Blood Pressure Readings'},
+        {'icon': 'monitor_heart', 'title': 'Managing High Blood Pressure'},
+        {'icon': 'favorite', 'title': 'Heart Health Tips'},
+        {'icon': 'monitor_weight', 'title': 'Weight Management Strategies'},
+        {'icon': 'nutrition', 'title': 'Balanced Diet Guidelines'},
+        {'icon': 'fitness_center', 'title': 'Exercise Recommendations'},
+        {'icon': 'medication', 'title': 'Medication Adherence'},
+        {'icon': 'local_hospital', 'title': 'Preventive Care'},
+        {'icon': 'psychology', 'title': 'Mental Wellness'},
+        {'icon': 'elderly', 'title': 'Senior Health Concerns'},
+        {'icon': 'family_restroom', 'title': 'Family Health History'},
+        {'icon': 'vaccines', 'title': 'Immunization Schedule'},
+        {'icon': 'emergency', 'title': 'Emergency Preparedness'},
+        {'icon': 'accessible', 'title': 'Accessibility Resources'},
+        {'icon': 'support', 'title': 'Caregiver Support'},
+        {'icon': 'local_pharmacy', 'title': 'Medication Safety'},
+        {'icon': 'health_and_safety', 'title': 'Safety at Home'},
+        {'icon': 'contact_emergency', 'title': 'Emergency Contacts'},
+      ],
+    };
+    
+    final articles = category == 'Heart Rate' 
+        ? articleData['Heart Rate']! 
+        : category == 'Blood Sugar' 
+            ? articleData['Blood Sugar']! 
+            : category == 'Weight & BMI'
+                ? articleData['Weight & BMI']!
+                : category == 'Healthy Diet'
+                    ? articleData['Healthy Diet']!
+                    : category == 'Medication Tracker'
+                        ? articleData['Medication Tracker']!
+                        : articleData['default']!;
+    
+    // Use modulo to cycle through the data if index exceeds the list length
+    final article = articles[index % articles.length];
+    
+    return Container(
+      margin: EdgeInsets.only(bottom: 1.5.h),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: ListTile(
+        contentPadding: EdgeInsets.all(3.w),
+        leading: Container(
+          padding: EdgeInsets.all(2.w),
+          decoration: BoxDecoration(
+            color: Theme.of(context)
+                .colorScheme
+                .primary
+                .withValues(alpha: 0.1),
+            shape: BoxShape.circle,
+          ),
+          child: CustomIconWidget(
+            iconName: article['icon'],
+            color: Theme.of(context).colorScheme.primary,
+            size: 6.w,
+          ),
+        ),
+        title: Text(
+          article['title'],
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                fontWeight: FontWeight.w500,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+        ),
+        trailing: CustomIconWidget(
+          iconName: 'arrow_forward',
+          color: Theme.of(context).colorScheme.onSurface,
+          size: 5.w,
+        ),
+        onTap: () {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Opening article: ${article['title']}'),
+              duration: const Duration(seconds: 1),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
